@@ -13,9 +13,16 @@ import {
   X,
 } from 'lucide-react'
 import { createReviewItems, normalizeAssessment } from './data/assessment'
-import { demoAssessment } from './data/demoAssessment'
 
 const STORAGE_KEY = 'gradeflow-review-demo-v1'
+const LEGACY_DEMO_ID = 'demo-midterm'
+const emptyAssessment = {
+  id: 'no-assessment',
+  title: 'Chưa có bài kiểm tra',
+  className: '—',
+  questionCount: 0,
+  items: [],
+}
 
 const getScoreStatus = (finalScore, aiScore) => {
   if (finalScore > aiScore) return 'increased'
@@ -61,7 +68,8 @@ function readSavedState() {
 }
 
 function getInitialAssessment() {
-  return readSavedState()?.assessment || demoAssessment
+  const savedAssessment = readSavedState()?.assessment
+  return savedAssessment?.id === LEGACY_DEMO_ID ? emptyAssessment : savedAssessment || emptyAssessment
 }
 
 function getInitialItems(assessment) {
@@ -80,7 +88,9 @@ function App() {
   const [published, setPublished] = useState(() => readSavedState()?.published || false)
   const [selectedId, setSelectedId] = useState(() => {
     const saved = readSavedState()
-    return saved?.items.find((item) => !item.reviewed)?.id || assessment.items[0].id
+    return saved?.assessment.id === assessment.id
+      ? saved.items.find((item) => !item.reviewed)?.id || assessment.items[0]?.id || null
+      : assessment.items[0]?.id || null
   })
   const [sortMode, setSortMode] = useState('priority')
   const [issueFilter, setIssueFilter] = useState('all')
@@ -100,6 +110,10 @@ function App() {
   const previousReviewedCount = useRef(items.filter((item) => item.reviewed).length)
 
   useEffect(() => {
+    if (items.length === 0) {
+      localStorage.removeItem(STORAGE_KEY)
+      return
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ assessment, items, durations, published }))
   }, [assessment, items, durations, published])
 
@@ -248,7 +262,25 @@ function App() {
     activateAssessment(assessment, `Đã đặt lại tiến độ "${assessment.title}".`)
   }
 
-  const restoreDemo = () => {
+  const returnToSetup = () => {
+    if (!window.confirm('Quay về màn hình ban đầu? Tiến độ bài đang mở sẽ bị xóa.')) return
+    setAssessment(emptyAssessment)
+    setItems([])
+    setDurations([])
+    setPublished(false)
+    setSelectedId(null)
+    setSortMode('priority')
+    setIssueFilter('all')
+    setRubricSelections({})
+    setEditing(false)
+    setShowReport(false)
+    setShowShortcuts(false)
+    setToast('')
+    previousReviewedCount.current = 0
+  }
+
+  const restoreDemo = async () => {
+    const { demoAssessment } = await import('./data/demoAssessment')
     activateAssessment(demoAssessment, 'Đã chuyển về bộ demo 3 cảnh báo.')
   }
 
@@ -338,6 +370,45 @@ function App() {
 
   const severityLabel = current?.severity === 'high' ? 'Cảnh báo cao' : 'Cảnh báo trung bình'
 
+  if (items.length === 0) {
+    return (
+      <div className="app-shell setup-shell">
+        <header className="setup-topbar">
+          <span className="setup-brand">GradeFlow</span>
+          <span>Rà soát bài chấm</span>
+        </header>
+        <main className="setup-content">
+          <div className="setup-copy">
+            <span className="setup-kicker">KHÔNG GIAN RÀ SOÁT</span>
+            <h1>Chọn bài kiểm tra để bắt đầu</h1>
+            <p>Nạp dữ liệu bài kiểm tra của bạn. Nội dung môn học và kỳ kiểm tra sẽ lấy từ tệp đã chọn.</p>
+            <div className="setup-actions">
+              <button className="setup-primary" onClick={() => fileInputRef.current?.click()}><FileUp size={16} /> Nạp bài kiểm tra</button>
+              <a className="setup-secondary" href="/assessment-template.json" download>Tải mẫu JSON</a>
+              <button className="setup-demo" onClick={restoreDemo}><RotateCcw size={14} /> Mở dữ liệu demo</button>
+            </div>
+            <input
+              ref={fileInputRef}
+              className="assessment-file-input"
+              type="file"
+              accept="application/json,.json"
+              aria-label="Tệp bài kiểm tra JSON"
+              onChange={importAssessmentFile}
+            />
+            <span className="setup-footnote">Hỗ trợ tệp JSON · tối đa 5 MB</span>
+          </div>
+        </main>
+        {toast && (
+          <div className={`toast-message ${toast.startsWith('Không thể nạp') ? 'toast-error' : 'toast-success'}`} role="status" aria-live="polite">
+            {toast.startsWith('Không thể nạp') ? <TriangleAlert size={16} /> : <Check size={16} />}
+            <span>{toast}</span>
+            <button type="button" onClick={() => setToast('')}>Đóng</button>
+          </div>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -356,6 +427,7 @@ function App() {
           <span className="timer-target">{timerCaption}</span>
         </div>
         {completed && <button className="report-trigger" onClick={() => setShowReport(true)}>Báo cáo</button>}
+        <button className="reset-button" onClick={returnToSetup} title="Quay về màn hình chọn bài"><FileUp size={13} /> Đổi bài</button>
         <button className="reset-button" onClick={resetAssessment} title="Đặt lại tiến độ bài kiểm tra"><RotateCcw size={13} /> Reset</button>
       </header>
 

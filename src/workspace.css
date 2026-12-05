@@ -30,6 +30,29 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   background: #f4f4f5;
 }
 
+.setup-shell { display: flex; flex-direction: column; background: #f8fafc; }
+.setup-topbar { height: 54px; flex: 0 0 54px; display: flex; align-items: center; gap: 12px; padding: 0 24px; border-bottom: 1px solid #dfe5ec; background: #fff; color: #64748b; font-size: 11px; }
+.setup-brand { color: #172554; font-size: 14px; font-weight: 700; }
+.setup-content { flex: 1; display: grid; place-items: center; padding: 32px 20px; }
+.setup-copy { width: min(100%, 560px); padding: 0 0 8px; }
+.setup-kicker { color: #15803d; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+.setup-copy h1 { margin: 12px 0 8px; color: #172554; font-size: 28px; line-height: 1.25; }
+.setup-copy p { max-width: 470px; margin: 0; color: #64748b; font-size: 13px; line-height: 1.7; }
+.setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; }
+.setup-primary, .setup-secondary, .setup-demo { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-radius: 4px; font-size: 11px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.setup-primary { border: 1px solid #166534; background: #166534; color: #fff; }
+.setup-primary:hover { background: #14532d; }
+.setup-secondary { border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+.setup-demo { border: 0; background: transparent; color: #64748b; }
+.setup-demo:hover { color: #166534; }
+.setup-footnote { display: block; margin-top: 16px; color: #94a3b8; font-size: 10px; }
+@media (max-width: 520px) {
+  .setup-topbar { padding: 0 16px; }
+  .setup-copy h1 { font-size: 24px; }
+  .setup-actions { align-items: stretch; flex-direction: column; }
+  .setup-primary, .setup-secondary, .setup-demo { width: 100%; }
+}
+
 .topbar {
   height: 52px;
   display: flex;
