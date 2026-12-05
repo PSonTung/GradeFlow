@@ -1,0 +1,49 @@
+{
+  "id": "my-exam-2026",
+  "title": "Bài kiểm tra Toán học kỳ I",
+  "className": "9A",
+  "questionCount": 40,
+  "items": [
+    {
+      "id": "q1-student-a",
+      "student": "Nguyễn Văn A",
+      "question": 1,
+      "subject": "Đại số",
+      "topic": "Phương trình bậc hai",
+      "context": "Nhập đề bài gốc hoặc yêu cầu của câu hỏi.",
+      "answer": "Nhập nội dung bài làm học sinh. Mỗi dòng mới dùng ký tự \\n.",
+      "score": 0.5,
+      "maxScore": 1,
+      "reason": "Chữ viết mờ, cần giáo viên kiểm tra lại",
+      "issueType": "Gạch xóa / Chữ mờ",
+      "confidence": 65,
+      "severity": "high",
+      "note": "Ghi chú tham khảo về bài làm.",
+      "comparison": "So sánh ngắn giữa điểm AI và đáp án gốc.",
+      "confidenceNote": "Tùy chọn: giải thích vì sao câu vẫn cần rà soát.",
+      "scoreOptions": [0, 0.25, 0.5, 0.75, 1],
+      "rubric": [
+        {
+          "id": "step-1",
+          "criterion": "Tiêu chí chấm thứ nhất",
+          "points": 0.5,
+          "expected": "Đáp án hoặc bước giải chuẩn",
+          "feedback": {
+            "checked": "Nhận xét khi đạt tiêu chí.",
+            "unchecked": "Nhận xét khi chưa đạt tiêu chí."
+          }
+        },
+        {
+          "id": "step-2",
+          "criterion": "Tiêu chí chấm thứ hai",
+          "points": 0.5,
+          "expected": "Đáp án hoặc bước giải chuẩn",
+          "feedback": {
+            "checked": "Đã đối chiếu tiêu chí này.",
+            "unchecked": "Cần kiểm tra tiêu chí này theo đáp án gốc."
+          }
+        }
+      ]
+    }
+  ]
+}
